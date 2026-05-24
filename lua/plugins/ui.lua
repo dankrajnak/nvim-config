@@ -52,6 +52,10 @@ return {
           },
         },
       },
+      lazygit = {
+        -- Don't auto-generate a theme from the colorscheme — use config.yml instead
+        configure = false,
+      },
     },
   },
   {
