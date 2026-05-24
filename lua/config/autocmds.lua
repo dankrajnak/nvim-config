@@ -28,6 +28,15 @@ local function mute_snacks_borders()
   -- })
 end
 
+-- Treat `-` as a word character in web filetypes so that motions (w, e, b, *)
+-- capture entire Tailwind classes like `bg-blue-500` as a single word.
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = { "javascriptreact", "typescriptreact", "html", "css" },
+  callback = function()
+    vim.opt_local.iskeyword:append "-"
+  end,
+})
+
 -- Run once immediately
 mute_snacks_borders()
 

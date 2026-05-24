@@ -145,7 +145,6 @@ return {
         -- indicator = {
         --   style = "underline",
         -- },
-        style_preset = bufferline.style_preset.minimal,
         -- separator_style = "padded_slant",
         hover = {
           enabled = true,

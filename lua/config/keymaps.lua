@@ -50,7 +50,6 @@ map("t", "jk", [[<C-\><C-n>]], {
 
 map({ "n", "t" }, "<M-i>", function()
   Snacks.terminal.toggle(nil, {
-    cwd = LazyVim.root(),
     env = { SNACKS_TERM = "float" },
     win = { position = "float", width = 0.5, height = 0.5 },
   })
@@ -58,7 +57,6 @@ end, { desc = "Toggle Floating Terminal" })
 
 map({ "n", "t" }, "<M-h>", function()
   Snacks.terminal.toggle(nil, {
-    cwd = LazyVim.root(),
     env = { SNACKS_TERM = "horizontal" },
     win = {
       position = "bottom",
@@ -69,7 +67,6 @@ end, { desc = "Toggle Horizontal Terminal" })
 
 map({ "n", "t" }, "<M-v>", function()
   Snacks.terminal.toggle(nil, {
-    cwd = LazyVim.root(),
     env = { SNACKS_TERM = "vertical" },
     win = {
       position = "right",
@@ -77,6 +74,9 @@ map({ "n", "t" }, "<M-v>", function()
     },
   })
 end, { desc = "Toggle Vertical Terminal" })
+
+-- LSP go to definition (overrides <leader>gd git diff from snacks)
+map("n", "<leader>gd", vim.lsp.buf.definition, { desc = "Go to Definition" })
 
 -- LSP hover info
 map("n", "K", function()
@@ -86,13 +86,10 @@ map("n", "K", function()
 end, {
   desc = "LSP Hover",
 })
-map("n", "ds", function()
-  vim.diagnostic.open_float(nil, {
-    focus = false,
-    scope = "cursor",
-  })
+map("n", "<leader>ds", function()
+  Snacks.picker.diagnostics_buffer({ layout = { preview = false } })
 end, {
-  desc = "Cursor Diagnostics",
+  desc = "Buffer Diagnostics",
 })
 
 vim.keymap.set("n", "<leader>gg", function()

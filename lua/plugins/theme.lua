@@ -12,6 +12,8 @@ return {
       flavour = "mocha",
       transparent_background = false,
       integrations = {
+        lualine = true,
+        bufferline = true,
         snacks = true,
         nvimtree = true,
         neotree = true,
