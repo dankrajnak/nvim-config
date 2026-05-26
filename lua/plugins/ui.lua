@@ -16,7 +16,7 @@ local header = [[
  █▄█ ▄ █▄▄█▄▄█ █ ▄▄█ █ ▄ █ █▄█▄█ █
      █▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄█ █▄█▄▄▄█    
                                   
- Knowldge before speech and action
+ Knowledge before speech or action
                                   
 ]]
 return {
