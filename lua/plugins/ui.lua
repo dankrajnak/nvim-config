@@ -46,9 +46,17 @@ return {
       },
       picker = {
         prompt = " 𖠁 ",
+        hidden = true,
         sources = {
           explorer = {
             title = "",
+            hidden = true,
+          },
+          files = {
+            hidden = true,
+          },
+          grep = {
+            hidden = true,
           },
         },
       },
@@ -106,6 +114,13 @@ return {
       end
 
       require("alpha").setup(dashboard.opts)
+
+      vim.api.nvim_create_autocmd("User", {
+        pattern = "AlphaReady",
+        callback = function()
+          vim.opt_local.winhighlight = "Normal:AlphaNormal"
+        end,
+      })
 
       -- vim.api.nvim_create_autocmd("User", {
       --   once = true,
@@ -186,11 +201,28 @@ return {
 
       vim.o.laststatus = vim.g.lualine_laststatus
 
+      -- Load the catppuccin-mocha lualine theme and patch the c-section
+      -- background to our custom crust override. The alpha extension renders
+      -- only the c section (all others are empty), so it becomes invisible
+      -- against the dashboard background.
+      local theme = require("lualine.themes.catppuccin-mocha")
+      do
+        local ok, palettes = pcall(require, "catppuccin.palettes")
+        if ok then
+          local p = palettes.get_palette()
+          for _, mode in pairs(theme) do
+            if type(mode) == "table" and type(mode.c) == "table" then
+              mode.c.bg = p.crust
+            end
+          end
+        end
+      end
+
       local opts = {
         options = {
-          theme = "auto",
+          theme = theme,
           globalstatus = vim.o.laststatus == 3,
-          disabled_filetypes = { statusline = { "dashboard", "alpha", "ministarter", "snacks_dashboard" } },
+          disabled_filetypes = { statusline = { "ministarter", "snacks_dashboard" } },
         },
         sections = {
           lualine_a = { "mode" },
@@ -264,7 +296,17 @@ return {
             end,
           },
         },
-        extensions = { "neo-tree", "lazy", "fzf" },
+        extensions = {
+          "neo-tree",
+          "lazy",
+          "fzf",
+          -- Hide statusline entirely on the alpha dashboard
+          {
+            filetypes = { "alpha" },
+            sections = {},
+            inactive_sections = {},
+          },
+        },
       }
 
       -- do not add trouble symbols if aerial is enabled

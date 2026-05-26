@@ -9,23 +9,10 @@
 --
 
 local function mute_snacks_borders()
-  vim.api.nvim_set_hl(0, "SnacksPickerInputBorder", {
-    link = "WinSeparator",
-  })
-  vim.api.nvim_set_hl(0, "SnacksPickerInput", {
-    link = "NonText",
-  })
-
-  --
-  -- -- vim.api.nvim_set_hl(0, "SnacksPickerBorder", {
-  --   fg = "#232333",
-  --   bg = "#1e1e2e",
-  -- })
-  --
-  -- vim.api.nvim_set_hl(0, "FloatBorder", {
-  --   fg = "#232333",
-  --   bg = "#1e1e2e",
-  -- })
+  local ok, palettes = pcall(require, "catppuccin.palettes")
+  if not ok then return end
+  local p = palettes.get_palette()
+  vim.api.nvim_set_hl(0, "SnacksPickerInputBorder", { fg = p.base, bg = p.mantle })
 end
 
 -- Treat `-` as a word character in web filetypes so that motions (w, e, b, *)
@@ -33,19 +20,34 @@ end
 vim.api.nvim_create_autocmd("FileType", {
   pattern = { "javascriptreact", "typescriptreact", "html", "css" },
   callback = function()
-    vim.opt_local.iskeyword:append "-"
+    vim.opt_local.iskeyword:append("-")
+  end,
+})
+
+-- Open the dashboard when the last named buffer is closed.
+-- Snacks.bufdelete creates a new listed-but-unnamed buffer as a placeholder
+-- when closing the last buffer, so we filter on name ~= "" to exclude it.
+vim.api.nvim_create_autocmd("BufDelete", {
+  callback = function(args)
+    local remaining = vim.tbl_filter(function(buf)
+      return buf ~= args.buf
+        and vim.api.nvim_buf_is_valid(buf)
+        and vim.bo[buf].buflisted
+        and vim.api.nvim_buf_get_name(buf) ~= ""
+    end, vim.api.nvim_list_bufs())
+    if #remaining == 0 then
+      vim.schedule(function() vim.cmd("Alpha") end)
+    end
   end,
 })
 
 -- Run once immediately
 mute_snacks_borders()
 
--- Run again after colorscheme changes
 vim.api.nvim_create_autocmd("ColorScheme", {
   callback = mute_snacks_borders,
 })
 
--- Run again after LazyVim/Snacks finishes loading
 vim.api.nvim_create_autocmd("User", {
   pattern = "VeryLazy",
   callback = mute_snacks_borders,

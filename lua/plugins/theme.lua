@@ -12,7 +12,7 @@ return {
       flavour = "mocha",
       transparent_background = false,
       integrations = {
-        lualine = true,
+        lualine = {},
         bufferline = true,
         snacks = true,
         nvimtree = true,
@@ -21,6 +21,12 @@ return {
           enabled = true,
         },
       },
+      custom_highlights = function(C)
+        return {
+          AlphaNormal = { bg = C.crust },
+          WinSeparator = { fg = C.surface1 },
+        }
+      end,
       color_overrides = {
         mocha = {
           base = "#11111b", -- main editor background

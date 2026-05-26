@@ -61,6 +61,7 @@ map({ "n", "t" }, "<M-h>", function()
     win = {
       position = "bottom",
       height = 0.3,
+      title = "",
     },
   })
 end, { desc = "Toggle Horizontal Terminal" })
@@ -71,9 +72,13 @@ map({ "n", "t" }, "<M-v>", function()
     win = {
       position = "right",
       width = 0.4,
+      title = "",
     },
   })
 end, { desc = "Toggle Vertical Terminal" })
+
+-- LSP rename
+map("n", "<leader>rn", vim.lsp.buf.rename, { desc = "LSP Rename" })
 
 -- LSP go to definition (overrides <leader>gd git diff from snacks)
 map("n", "<leader>gd", vim.lsp.buf.definition, { desc = "Go to Definition" })
@@ -97,3 +102,4 @@ vim.keymap.set("n", "<leader>gg", function()
 end, {
   desc = "Lazygit",
 })
+
