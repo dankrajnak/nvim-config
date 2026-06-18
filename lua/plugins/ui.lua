@@ -177,6 +177,9 @@ return {
     "folke/which-key.nvim",
     opts = {
       preset = "modern",
+      triggers = {
+        { "<auto>", mode = "nxsot" }, -- exclude visual (v) mode
+      },
     },
   },
   {

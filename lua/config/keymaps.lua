@@ -4,6 +4,10 @@
 --
 local map = vim.keymap.set
 
+map({ "n", "v" }, "<2-LeftMouse>", "<LeftMouse>", { desc = "Disable double-click selection" })
+
+map("n", "<C-i>", "<C-i>", { desc = "Jump forward" })
+
 map("n", "<Tab>", "<cmd>BufferLineCycleNext<cr>", {
   desc = "Next Buffer",
 })
@@ -92,9 +96,16 @@ end, {
   desc = "LSP Hover",
 })
 map("n", "<leader>ds", function()
-  Snacks.picker.diagnostics_buffer({ layout = { preview = false } })
+  vim.diagnostic.open_float({
+    border = "rounded",
+    source = true,
+    scope = "cursor",
+    header = "",
+    focusable = true,
+    max_width = math.floor(vim.o.columns * 0.7),
+  })
 end, {
-  desc = "Buffer Diagnostics",
+  desc = "Show Diagnostic",
 })
 
 vim.keymap.set("n", "<leader>gg", function()
