@@ -170,6 +170,9 @@ return {
           delay = 200,
           reveal = { "close" },
         },
+        custom_filter = function(buf_number)
+          return vim.bo[buf_number].buftype ~= "terminal"
+        end,
       },
     },
   },
