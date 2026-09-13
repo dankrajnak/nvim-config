@@ -2,15 +2,19 @@
 -- Default options that are always set: https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/options.lua
 -- Add any additional options here
 
--- Prepend fnm's default Node.js to PATH so LSP servers (eslint, ts_ls, etc.)
--- use Node 20+ instead of the old system node at /usr/local/bin/node (v16).
--- Node 16 doesn't support the regex `v` flag used by ESLint 9+, causing:
---   "Invalid regular expression flags" errors in textDocument/diagnostic.
 -- Prioritize .git root over LSP root for file/grep pickers, so searches always
 -- cover the whole repo even when ts_ls attaches to a nested package.json.
 vim.g.root_spec = { { ".git" }, "lsp", "cwd" }
 
-local fnm_node_bin = vim.fn.expand("$HOME") .. "/Library/Application Support/fnm/aliases/default/bin"
-if vim.fn.isdirectory(fnm_node_bin) == 1 then
-  vim.env.PATH = fnm_node_bin .. ":" .. vim.env.PATH
+-- Prepend mise's shims dir to PATH so LSP servers (eslint, ts_ls, etc.) and
+-- Mason installers can find node/npm. Neovim's PATH is inherited from
+-- whatever launched it, and mise isn't activated in the interactive shell
+-- (no `mise activate` in config.fish), so the shims dir is otherwise absent.
+local mise_shims = vim.fn.expand("$HOME") .. "/.local/share/mise/shims"
+if vim.fn.isdirectory(mise_shims) == 1 then
+  vim.env.PATH = mise_shims .. ":" .. vim.env.PATH
 end
+
+-- Keep custom spellfile words inside the dotfiles repo (instead of the
+-- untracked ~/.local/share/nvim default) so `zg` additions get versioned.
+vim.opt.spellfile = vim.fn.stdpath("config") .. "/spell/en.utf-8.add"

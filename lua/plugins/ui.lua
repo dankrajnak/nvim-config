@@ -173,6 +173,29 @@ return {
         custom_filter = function(buf_number)
           return vim.bo[buf_number].buftype ~= "terminal"
         end,
+        -- Clicking a tab runs `:buffer` in the *focused* window. If focus is in a
+        -- non-editor window (Claude terminal split, neo-tree, a float), the file
+        -- would hijack it. Route the buffer to a real editor window instead.
+        left_mouse_command = function(bufnum)
+          local function is_editor_win(win)
+            if vim.api.nvim_win_get_config(win).relative ~= "" then
+              return false -- floating window
+            end
+            if vim.wo[win].winfixbuf then
+              return false -- window pinned to its buffer
+            end
+            return vim.bo[vim.api.nvim_win_get_buf(win)].buftype == ""
+          end
+          if not is_editor_win(vim.api.nvim_get_current_win()) then
+            for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+              if is_editor_win(win) then
+                vim.api.nvim_set_current_win(win)
+                break
+              end
+            end
+          end
+          vim.api.nvim_set_current_buf(bufnum)
+        end,
       },
     },
   },
