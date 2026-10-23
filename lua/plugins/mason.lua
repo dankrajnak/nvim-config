@@ -51,6 +51,7 @@ return {
         html = {},
         cssls = {},
         eslint = {},
+        oxlint = { mason = false },
         tailwindcss = {
           settings = {
             tailwindCSS = {

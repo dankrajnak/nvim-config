@@ -29,6 +29,11 @@ vim.api.nvim_create_autocmd("FileType", {
 -- when closing the last buffer, so we filter on name ~= "" to exclude it.
 vim.api.nvim_create_autocmd("BufDelete", {
   callback = function(args)
+    -- skip while leetcode.nvim is taking over the window (it wipes the
+    -- alpha buffer via :enew, which would otherwise race this and reopen
+    -- Alpha right on top of the leetcode menu)
+    if vim.g.leetcode_starting then return end
+
     local remaining = vim.tbl_filter(function(buf)
       return buf ~= args.buf
         and vim.api.nvim_buf_is_valid(buf)

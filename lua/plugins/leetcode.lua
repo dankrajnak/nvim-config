@@ -11,9 +11,18 @@ return {
     -- arguments". Force the upgrade ourselves before dispatching.
     vim.api.nvim_create_user_command("Leet", function(cmd_opts)
       require("lazy.core.loader").load("leetcode.nvim", { cmd = "Leet" })
+
+      -- leetcode.start() replaces the current buffer with :enew, which
+      -- wipes the alpha dashboard buffer (bufhidden=wipe). That fires the
+      -- BufDelete autocmd in config/autocmds.lua that reopens Alpha when no
+      -- named buffers remain, landing right on top of the leetcode menu a
+      -- tick later. Suppress it for the duration of this call.
+      vim.g.leetcode_starting = true
       -- bootstrap exactly like the plugin's own first bare `:Leet` does
       -- (mounts the menu UI, registers the full `:Leet` command)
       require("leetcode.command").start_with_cmd()
+      vim.g.leetcode_starting = false
+
       if cmd_opts.args ~= "" and cmd_opts.args ~= "menu" then
         require("leetcode.command").exec({ name = "Leet", args = cmd_opts.args })
       end
@@ -26,6 +35,12 @@ return {
   },
   opts = {
     lang = "rust",
+    -- without this, `:Leet` silently no-ops whenever any other listed
+    -- buffer is open (its default "standalone" mode expects an empty
+    -- Neovim session) — needed since we invoke it from a normal session
+    plugins = {
+      non_standalone = true,
+    },
     -- rust solutions are detached files with no Cargo.toml, so rust-analyzer
     -- (and `cargo clippy`) can't attach or lint them. Regenerate a Cargo.toml
     -- pointing at the current question on every question open, per the fix
